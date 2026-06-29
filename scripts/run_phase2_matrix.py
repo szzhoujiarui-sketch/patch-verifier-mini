@@ -38,10 +38,9 @@ def main() -> int:
         )
 
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "phase2-matrix.json").write_text(
-        json.dumps({"schema_version": "1.0", "runs": matrix}, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    matrix_report = json.dumps({"schema_version": "1.0", "runs": matrix}, indent=2, sort_keys=True) + "\n"
+    (REPORTS / "phase2-matrix.json").write_text(matrix_report, encoding="utf-8")
+    (REPORTS / "verifier-runs.json").write_text(matrix_report, encoding="utf-8")
     print(json.dumps(matrix, indent=2, sort_keys=True))
     return 0 if matrix[0]["passed"] and all(not item["passed"] for item in matrix[1:]) else 1
 
