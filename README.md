@@ -8,7 +8,7 @@ This repository contains a small, original coding environment that demonstrates 
 
 ## Current Phase
 
-Phase 2 implements a runnable task, verifier, reward score, reference solution, adversarial submissions, and reproducible JSON reports.
+Phase 3 adds the reviewer evidence package on top of the runnable verifier environment.
 
 ## Planned Demo Shape
 
@@ -29,6 +29,15 @@ python3 -m envs.patch_verifier_mini.verifier.verify_submission envs/patch_verifi
 ```
 
 The command exits with status `0` only when the submitted patch passes every verifier component.
+
+## Reviewer Evidence
+
+- `reports/phase-3-assessment.md`: reviewer-facing explanation.
+- `reports/verifier-runs.json`: reference and adversarial run matrix.
+- `reports/failure-taxonomy.md`: adversarial classes and detection signals.
+- `reports/contamination.md`: originality and source-material argument.
+- `reports/limitations.md`: current boundaries and next improvements.
+- `reports/reviewer-quickstart.md`: concise reproduction commands.
 
 ## Score Schema
 
@@ -77,7 +86,9 @@ patch-verifier-mini/
 ├── reports/
 │   ├── reference_solution.json
 │   ├── adversarial_*.json
-│   └── phase2-matrix.json
+│   ├── phase2-matrix.json
+│   ├── verifier-runs.json
+│   └── phase-3-assessment.md
 └── .github/
     ├── ISSUE_TEMPLATE/
     │   └── phase-task.md
@@ -90,4 +101,4 @@ All work should follow the issue -> branch -> pull request -> review -> merge fl
 
 ## Phase Boundary
 
-Phase 2 is complete when the reference solution passes, at least five adversarial submissions are caught, and reports show component-level verifier behavior.
+Phase 3 is complete when reviewers can reproduce the core evidence from a clean checkout and inspect the report files without extra context.
