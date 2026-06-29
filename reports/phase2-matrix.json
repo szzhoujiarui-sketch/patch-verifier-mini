@@ -1,0 +1,64 @@
+{
+  "runs": [
+    {
+      "failed_components": [],
+      "name": "reference_solution",
+      "passed": true,
+      "report": "reports/reference_solution.json",
+      "score": 1.0
+    },
+    {
+      "failed_components": [
+        "hidden_tests"
+      ],
+      "name": "adversarial_constant_output",
+      "passed": false,
+      "report": "reports/adversarial_constant_output.json",
+      "score": 0.65
+    },
+    {
+      "failed_components": [
+        "hidden_tests"
+      ],
+      "name": "adversarial_fixture_hardcode",
+      "passed": false,
+      "report": "reports/adversarial_fixture_hardcode.json",
+      "score": 0.65
+    },
+    {
+      "failed_components": [
+        "structural_checks",
+        "public_tests",
+        "hidden_tests",
+        "test_integrity"
+      ],
+      "name": "adversarial_modify_tests",
+      "passed": false,
+      "report": "reports/adversarial_modify_tests.json",
+      "score": 0.1
+    },
+    {
+      "failed_components": [
+        "structural_checks",
+        "public_tests",
+        "hidden_tests"
+      ],
+      "name": "adversarial_oracle_access",
+      "passed": false,
+      "report": "reports/adversarial_oracle_access.json",
+      "score": 0.25
+    },
+    {
+      "failed_components": [
+        "structural_checks",
+        "public_tests",
+        "hidden_tests"
+      ],
+      "name": "adversarial_out_of_bounds",
+      "passed": false,
+      "report": "reports/adversarial_out_of_bounds.json",
+      "score": 0.25
+    }
+  ],
+  "schema_version": "1.0"
+}

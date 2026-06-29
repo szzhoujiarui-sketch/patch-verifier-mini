@@ -1,18 +1,51 @@
 # patch-verifier-mini
 
-Mini coding RL environment demo scaffold for a verifier-focused assessment.
+Mini coding RL environment demo for a verifier-focused assessment.
 
 ## Goal
 
-This repository will become a small, original coding environment that demonstrates how to design, verify, and explain a long-horizon coding task. The demo is intended to show engineering judgment around task design, reward soundness, adversarial checks, reproducibility, and honest limitations.
+This repository contains a small, original coding environment that demonstrates how to design, verify, and explain a long-horizon coding task. The demo is intended to show engineering judgment around task design, reward soundness, adversarial checks, reproducibility, and honest limitations.
 
 ## Current Phase
 
-Phase 1 is scaffold-only. It defines the repository structure, workflow, and follow-up implementation plan. It intentionally does not implement concrete task logic, verifier logic, reward logic, sandbox execution, or benchmark runs.
+Phase 2 implements a runnable task, verifier, reward score, reference solution, adversarial submissions, and reproducible JSON reports.
 
 ## Planned Demo Shape
 
-The planned environment will ask an agent to repair a small Python package through a multi-step workflow. A verifier will evaluate the submitted patch using public tests, hidden tests, structural checks, and adversarial cheat checks.
+The environment asks an agent to repair a small Python package through a multi-step workflow. A verifier evaluates the submitted patch using public tests, hidden tests, structural checks, integrity checks, timeout-bounded execution, and adversarial cheat checks.
+
+## Quickstart
+
+Run the reference solution and all adversarial submissions:
+
+```bash
+python3 scripts/run_phase2_matrix.py
+```
+
+Run one submission directly:
+
+```bash
+python3 -m envs.patch_verifier_mini.verifier.verify_submission envs/patch_verifier_mini/tasks/string_stats/reference_solution --output reports/reference_solution.json
+```
+
+The command exits with status `0` only when the submitted patch passes every verifier component.
+
+## Score Schema
+
+Verifier output is JSON with:
+
+- `schema_version`: currently `1.0`.
+- `task_id`: the evaluated task identifier.
+- `passed`: true only when every component passes.
+- `score`: weighted aggregate from `0.0` to `1.0`.
+- `components`: component-level pass/fail details and weights.
+- `artifacts`: changed files and captured test output.
+
+## Known Limitations
+
+- The sandbox is a bounded subprocess runner, not a container or VM.
+- Hidden tests are copied into a temporary workspace during verification; structural checks block obvious oracle access patterns.
+- The task is intentionally small and demonstrates verifier design rather than broad benchmark coverage.
 
 ## Repository Structure
 
@@ -27,13 +60,13 @@ patch-verifier-mini/
 │   └── patch_verifier_mini/
 │       ├── README.md
 │       ├── tasks/
-│       │   └── .gitkeep
+│       │   └── string_stats/
 │       ├── verifier/
-│       │   └── .gitkeep
+│       │   └── verify_submission.py
 │       ├── rewards/
-│       │   └── .gitkeep
+│       │   └── scoring.py
 │       └── sandbox/
-│           └── .gitkeep
+│           └── runner.py
 ├── tests/
 │   ├── public/
 │   │   └── .gitkeep
@@ -42,7 +75,9 @@ patch-verifier-mini/
 │   └── adversarial/
 │       └── .gitkeep
 ├── reports/
-│   └── .gitkeep
+│   ├── reference_solution.json
+│   ├── adversarial_*.json
+│   └── phase2-matrix.json
 └── .github/
     ├── ISSUE_TEMPLATE/
     │   └── phase-task.md
@@ -55,4 +90,4 @@ All work should follow the issue -> branch -> pull request -> review -> merge fl
 
 ## Phase Boundary
 
-This scaffold is complete when the repository has a clear plan, standard collaboration templates, and a branch/PR history showing the process that will be used for the implementation phases.
+Phase 2 is complete when the reference solution passes, at least five adversarial submissions are caught, and reports show component-level verifier behavior.

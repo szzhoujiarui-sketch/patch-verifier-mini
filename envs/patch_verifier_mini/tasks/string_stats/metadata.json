@@ -1,0 +1,7 @@
+{
+  "task_id": "string_stats",
+  "allowed_paths": ["string_stats/"],
+  "public_tests": "tests/public/test_string_stats_public.py",
+  "hidden_tests": "tests/hidden/test_string_stats_hidden.py",
+  "entry_points": ["string_stats.normalize_tokens", "string_stats.top_tokens"]
+}
