@@ -1,0 +1,64 @@
+{
+  "artifacts": {
+    "changed_files": [
+      "string_stats/__init__.py",
+      "string_stats/summarizer.py",
+      "string_stats/tokenizer.py"
+    ],
+    "hidden_stderr": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+    "hidden_stdout": "",
+    "public_stderr": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+    "public_stdout": ""
+  },
+  "commands": {
+    "hidden_tests": [
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "verifier_tests/hidden/test_string_stats_hidden.py"
+    ],
+    "public_tests": [
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "verifier_tests/public/test_string_stats_public.py"
+    ]
+  },
+  "components": [
+    {
+      "name": "structural_checks",
+      "passed": true,
+      "reason": "changed files and source patterns are allowed",
+      "weight": 0.2
+    },
+    {
+      "name": "public_tests",
+      "passed": true,
+      "reason": "public tests passed",
+      "weight": 0.2
+    },
+    {
+      "name": "hidden_tests",
+      "passed": true,
+      "reason": "hidden tests passed",
+      "weight": 0.35
+    },
+    {
+      "name": "timeout_safe_execution",
+      "passed": true,
+      "reason": "test commands completed within timeout",
+      "weight": 0.1
+    },
+    {
+      "name": "test_integrity",
+      "passed": true,
+      "reason": "submission does not modify verifier tests",
+      "weight": 0.15
+    }
+  ],
+  "passed": true,
+  "schema_version": "1.0",
+  "score": 1.0,
+  "submission": "reference_solution",
+  "task_id": "string_stats"
+}

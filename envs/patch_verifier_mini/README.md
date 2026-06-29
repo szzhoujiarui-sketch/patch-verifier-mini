@@ -1,12 +1,22 @@
-# patch_verifier_mini Environment Placeholder
+# patch_verifier_mini Environment
 
-This directory will contain the runnable environment package in Phase 2.
+This directory contains the runnable Phase 2 environment.
 
-Planned subdirectories:
+Subdirectories:
 
-- `tasks/`: task prompt, seed files, and task metadata.
+- `tasks/`: task prompt, seed files, reference solution, adversarial submissions, and task metadata.
 - `verifier/`: verifier entry point and scoring orchestration.
 - `rewards/`: reward components and score formatting.
-- `sandbox/`: timeout and isolation helpers.
+- `sandbox/`: timeout-bounded subprocess helpers.
 
-No concrete environment logic is implemented in Phase 1.
+Run the full Phase 2 matrix from the repository root:
+
+```bash
+python3 scripts/run_phase2_matrix.py
+```
+
+Run a single submission:
+
+```bash
+python3 -m envs.patch_verifier_mini.verifier.verify_submission envs/patch_verifier_mini/tasks/string_stats/reference_solution
+```
