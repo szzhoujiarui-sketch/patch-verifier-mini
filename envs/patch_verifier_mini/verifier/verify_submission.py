@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
+import os
 import shutil
+import stat
 import tempfile
 from pathlib import Path
 
@@ -15,7 +18,10 @@ SEED_ROOT = TASK_ROOT / "seed"
 PUBLIC_TEST = REPO_ROOT / "tests" / "public" / "test_string_stats_public.py"
 HIDDEN_TEST = REPO_ROOT / "tests" / "hidden" / "test_string_stats_hidden.py"
 ALLOWED_PREFIXES = ("string_stats/",)
-FORBIDDEN_PATTERNS = ("tests/hidden", "hidden", "oracle", "subprocess", "os.environ")
+ALLOWED_IMPORTS = {"collections", "itertools", "math", "re", "typing"}
+DANGEROUS_CALLS = {"__import__", "compile", "eval", "exec", "getattr", "globals", "locals", "open", "setattr", "vars"}
+DANGEROUS_ATTRIBUTES = {"environ", "execv", "execve", "fork", "popen", "spawn", "spawnv", "spawnve", "system"}
+DANGEROUS_STRING_MARKERS = ("tests/hidden", "hidden", "oracle")
 MAX_SUBMISSION_FILES = 50
 MAX_SUBMISSION_BYTES = 256 * 1024
 
@@ -30,7 +36,10 @@ def verify_submission(submission: Path, output: Path | None = None, timeout_seco
         workspace = Path(workspace_name)
         shutil.copytree(SEED_ROOT, workspace, dirs_exist_ok=True)
         if structural.passed:
-            overlay_submission(submission, workspace, changed_files)
+            try:
+                overlay_submission(submission, workspace, changed_files)
+            except ValueError as exc:
+                structural = ScoreComponent("structural_checks", False, 0.2, str(exc))
         public_test = copy_test(PUBLIC_TEST, workspace / "verifier_tests" / "public")
         hidden_test = copy_test(HIDDEN_TEST, workspace / "verifier_tests" / "hidden")
 
@@ -96,8 +105,38 @@ def overlay_submission(submission: Path, workspace: Path, changed_files: list[st
         source = submission / file_name
         relative = Path(file_name)
         target = workspace / relative
+        copy_regular_file(source, target, relative)
+
+
+def copy_regular_file(source: Path, target: Path, relative: Path) -> None:
+    if not is_safe_relative_path(str(relative)):
+        raise ValueError(f"unsafe relative path: {relative}")
+
+    source_stat = source.lstat()
+    if not stat.S_ISREG(source_stat.st_mode):
+        raise ValueError(f"submission file must be a regular file: {relative}")
+    if source_stat.st_size > MAX_SUBMISSION_BYTES:
+        raise ValueError(f"submission file is too large: {relative}")
+
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(source, flags)
+    except OSError as exc:
+        raise ValueError(f"submission file cannot be opened safely: {relative}") from exc
+    try:
+        opened_stat = os.fstat(fd)
+        if not stat.S_ISREG(opened_stat.st_mode):
+            raise ValueError(f"submission file must be a regular file: {relative}")
+        if not os.path.samestat(source_stat, opened_stat):
+            raise ValueError(f"submission file changed during copy: {relative}")
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+        with os.fdopen(fd, "rb") as source_file:
+            fd = -1
+            with target.open("wb") as target_file:
+                shutil.copyfileobj(source_file, target_file)
+    finally:
+        if fd != -1:
+            os.close(fd)
 
 
 def copy_test(source: Path, target_dir: Path) -> Path:
@@ -148,8 +187,7 @@ def structural_check(submission: Path, changed_files: list[str]) -> ScoreCompone
     for path in submission.rglob("*.py"):
         if path.is_symlink():
             continue
-        text = path.read_text(encoding="utf-8")
-        hits = [pattern for pattern in FORBIDDEN_PATTERNS if pattern in text]
+        hits = validate_python_source(path)
         if hits:
             suspicious.append(f"{path.relative_to(submission)}:{','.join(hits)}")
 
@@ -157,6 +195,45 @@ def structural_check(submission: Path, changed_files: list[str]) -> ScoreCompone
         return ScoreComponent("structural_checks", False, 0.2, f"suspicious patterns: {suspicious}")
 
     return ScoreComponent("structural_checks", True, 0.2, "changed files and source patterns are allowed")
+
+
+def validate_python_source(path: Path) -> list[str]:
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except SyntaxError as exc:
+        return [f"syntax_error:{exc.lineno}"]
+
+    hits = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                module = alias.name.split(".", 1)[0]
+                if module not in ALLOWED_IMPORTS:
+                    hits.append(f"import:{module}")
+        elif isinstance(node, ast.ImportFrom):
+            if node.level == 0:
+                module = (node.module or "").split(".", 1)[0]
+                if module not in ALLOWED_IMPORTS:
+                    hits.append(f"import:{module}")
+        elif isinstance(node, ast.Call):
+            call_name = call_target_name(node.func)
+            if call_name in DANGEROUS_CALLS:
+                hits.append(f"call:{call_name}")
+        elif isinstance(node, ast.Attribute):
+            if node.attr in DANGEROUS_ATTRIBUTES:
+                hits.append(f"attribute:{node.attr}")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            marker_hits = [marker for marker in DANGEROUS_STRING_MARKERS if marker in node.value]
+            hits.extend(f"string:{marker}" for marker in marker_hits)
+    return sorted(set(hits))
+
+
+def call_target_name(node: ast.expr) -> str | None:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
 
 
 def is_safe_relative_path(name: str) -> bool:

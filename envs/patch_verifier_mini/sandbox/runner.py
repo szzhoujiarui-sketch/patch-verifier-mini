@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ def run_command(args: list[str], cwd: Path, timeout_seconds: int) -> CommandResu
         completed = subprocess.run(
             args,
             cwd=cwd,
+            env=safe_environment(cwd),
             text=True,
             capture_output=True,
             timeout=timeout_seconds,
@@ -40,6 +42,18 @@ def run_command(args: list[str], cwd: Path, timeout_seconds: int) -> CommandResu
         stdout=completed.stdout,
         stderr=completed.stderr,
     )
+
+
+def safe_environment(cwd: Path) -> dict[str, str]:
+    env = {
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": str(cwd),
+    }
+    for name in ("LANG", "LC_ALL", "PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "WINDIR"):
+        value = os.environ.get(name)
+        if value:
+            env[name] = value
+    return env
 
 
 def unittest_command(test_path: Path) -> list[str]:
