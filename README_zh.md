@@ -2,6 +2,8 @@
 
 一个面向 verifier 评估的迷你 coding RL environment demo 脚手架。
 
+[English](README.md)
+
 ## 目标
 
 本仓库用于展示如何设计、验证和解释一个小型长程编码任务环境。它重点展示任务设计、verifier 设计、reward soundness、对抗检查、可复现工程流程，以及对当前局限的诚实说明。
