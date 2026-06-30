@@ -2,6 +2,8 @@
 
 Mini coding RL environment demo for a verifier-focused assessment.
 
+[中文](README_zh.md)
+
 ## Goal
 
 This repository contains a small, original coding environment that demonstrates how to design, verify, and explain a long-horizon coding task. The demo is intended to show engineering judgment around task design, reward soundness, adversarial checks, reproducibility, and honest limitations.
